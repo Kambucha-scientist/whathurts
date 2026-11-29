@@ -1,5 +1,6 @@
 import os
 import uuid
+
 from flask import current_app
 from werkzeug.utils import secure_filename
 
@@ -13,7 +14,6 @@ def _upload_dir() -> str:
 
 
 def save_medicine_image(file_storage) -> str | None:
-    """Сохраняет файл и возвращает его имя (без пути). None — если файл не передан."""
     if not file_storage or not getattr(file_storage, "filename", ""):
         return None
     original = secure_filename(file_storage.filename)

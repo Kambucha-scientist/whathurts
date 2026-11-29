@@ -1,9 +1,11 @@
 import csv
-from io import StringIO
 from datetime import datetime
-from flask import Blueprint, render_template, request, Response, flash
-from ..models import Call, User
+from io import StringIO
+
+from flask import Blueprint, Response, flash, render_template, request
+
 from ..decorators import role_required
+from ..models import Call, User
 
 bp = Blueprint("reports", __name__, url_prefix="/reports")
 
@@ -15,7 +17,6 @@ def _normalize_disease(value: str) -> str:
 
 
 def _filter_args_without(*keys):
-    """GET-параметры, очищенные от указанных ключей — чтобы url_for не дублировал их."""
     args = request.args.to_dict(flat=True)
     for k in keys:
         args.pop(k, None)
@@ -35,7 +36,9 @@ def filtered_calls():
         try:
             q = q.filter(
                 Call.datetime
-                <= datetime.strptime(end, "%Y-%m-%d").replace(hour=23, minute=59, second=59)
+                <= datetime.strptime(end, "%Y-%m-%d").replace(
+                    hour=23, minute=59, second=59
+                )
             )
         except ValueError:
             flash("Некорректная дата окончания.", "warning")
@@ -43,7 +46,6 @@ def filtered_calls():
 
 
 def _disease_stats():
-    """Группирует вызовы по диагнозу: уникальные пациенты + количество вызовов."""
     calls = filtered_calls().all()
     stats = {}
     for c in calls:
@@ -52,7 +54,11 @@ def _disease_stats():
         entry["patients"].add(c.patient_id)
         entry["calls"] += 1
     rows = [
-        {"disease": d, "patient_count": len(v["patients"]), "call_count": v["calls"]}
+        {
+            "disease": d,
+            "patient_count": len(v["patients"]),
+            "call_count": v["calls"],
+        }
         for d, v in stats.items()
     ]
     rows.sort(key=lambda r: (-r["patient_count"], r["disease"]))
@@ -102,7 +108,11 @@ def by_disease():
 @bp.route("/by-disease/<disease>")
 @role_required("analyst", "admin")
 def disease_detail(disease):
-    calls = [c for c in filtered_calls().all() if _normalize_disease(c.diagnosis) == disease]
+    calls = [
+        c
+        for c in filtered_calls().all()
+        if _normalize_disease(c.diagnosis) == disease
+    ]
     patients = {c.patient_id: c.patient for c in calls}
     return render_template(
         "reports/disease_detail.html",
@@ -119,7 +129,9 @@ def by_disease_csv():
     rows = _disease_stats()
     output = StringIO()
     writer = csv.writer(output, delimiter=";")
-    writer.writerow(["Болезнь (диагноз)", "Количество больных", "Количество вызовов"])
+    writer.writerow(
+        ["Болезнь (диагноз)", "Количество больных", "Количество вызовов"]
+    )
     for r in rows:
         writer.writerow([r["disease"], r["patient_count"], r["call_count"]])
     return Response(
@@ -129,7 +141,6 @@ def by_disease_csv():
     )
 
 
-
 @bp.route("/export.csv")
 @role_required("analyst", "admin")
 def export_csv():
@@ -137,12 +148,14 @@ def export_csv():
     writer = csv.writer(output, delimiter=";")
     writer.writerow(["Дата", "Врач", "Пациент", "Диагноз"])
     for c in filtered_calls().all():
-        writer.writerow([
-            c.datetime.strftime("%d.%m.%Y %H:%M"),
-            c.doctor.full_name,
-            c.patient.full_name,
-            c.diagnosis,
-        ])
+        writer.writerow(
+            [
+                c.datetime.strftime("%d.%m.%Y %H:%M"),
+                c.doctor.full_name,
+                c.patient.full_name,
+                c.diagnosis,
+            ]
+        )
     return Response(
         "\ufeff" + output.getvalue(),
         mimetype="text/csv; charset=utf-8",

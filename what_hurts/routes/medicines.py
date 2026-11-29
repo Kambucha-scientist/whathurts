@@ -1,10 +1,11 @@
-from flask import Blueprint, render_template, redirect, url_for, flash, current_app
-from flask_login import login_required, current_user
-from ..extensions import db
-from ..models import Medicine, EventLog
-from ..forms import MedicineForm
+from flask import Blueprint, flash, redirect, render_template, url_for
+from flask_login import current_user, login_required
+
 from ..decorators import role_required
-from ..utils import save_medicine_image, delete_medicine_image
+from ..extensions import db
+from ..forms import MedicineForm
+from ..models import EventLog, Medicine
+from ..utils import delete_medicine_image, save_medicine_image
 
 bp = Blueprint("medicines", __name__, url_prefix="/medicines")
 
@@ -27,7 +28,9 @@ def create_medicine():
             filename = save_medicine_image(form.image_file.data)
         except ValueError as e:
             flash(str(e), "danger")
-            return render_template("medicines/form.html", form=form, title="Новое лекарство")
+            return render_template(
+                "medicines/form.html", form=form, title="Новое лекарство"
+            )
 
         m = Medicine(
             name=form.name.data,
@@ -38,16 +41,20 @@ def create_medicine():
         )
         db.session.add(m)
         db.session.flush()
-        db.session.add(EventLog(
-            user_id=current_user.id,
-            action="medicine_add",
-            details=f"Добавлено лекарство {m.name}",
-        ))
+        db.session.add(
+            EventLog(
+                user_id=current_user.id,
+                action="medicine_add",
+                details=f"Добавлено лекарство {m.name}",
+            )
+        )
         db.session.commit()
         flash("Лекарство добавлено.", "success")
         return redirect(url_for("medicines.list_medicines"))
 
-    return render_template("medicines/form.html", form=form, title="Новое лекарство")
+    return render_template(
+        "medicines/form.html", form=form, title="Новое лекарство"
+    )
 
 
 @bp.route("/edit/<int:medicine_id>", methods=["GET", "POST"])
@@ -70,7 +77,10 @@ def edit_medicine(medicine_id):
         except ValueError as e:
             flash(str(e), "danger")
             return render_template(
-                "medicines/form.html", form=form, title="Редактирование лекарства", medicine=m
+                "medicines/form.html",
+                form=form,
+                title="Редактирование лекарства",
+                medicine=m,
             )
 
         if new_filename:
@@ -82,7 +92,10 @@ def edit_medicine(medicine_id):
         return redirect(url_for("medicines.list_medicines"))
 
     return render_template(
-        "medicines/form.html", form=form, title="Редактирование лекарства", medicine=m
+        "medicines/form.html",
+        form=form,
+        title="Редактирование лекарства",
+        medicine=m,
     )
 
 
