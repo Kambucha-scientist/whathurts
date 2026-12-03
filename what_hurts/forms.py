@@ -29,7 +29,7 @@ class PatientForm(FlaskForm):
         "ФИО", validators=[DataRequired(), Length(max=160)]
     )
     birth_date = DateField(
-        "Дата рождения", validators=[DataRequired()], format="%Y-%m-%d"
+        "Дата рождения", validators=[DataRequired()], format="%Y-%d-%m"
     )
     phone = StringField("Телефон", validators=[DataRequired(), Length(max=40)])
     address = TextAreaField(
@@ -70,7 +70,7 @@ class CallForm(FlaskForm):
         "Пациент", coerce=int, validators=[DataRequired()]
     )
     datetime = DateTimeLocalField(
-        "Дата и время", format="%Y-%m-%dT%H:%M", validators=[DataRequired()]
+        "Дата и время", format="%Y-%d-%mT%H:%M", validators=[DataRequired()]
     )
     complaints = TextAreaField(
         "Жалобы", validators=[DataRequired(), Length(max=5000)]
