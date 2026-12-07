@@ -31,6 +31,7 @@ CREATE TABLE medicine (
     characteristics TEXT,
     side_effects TEXT,
     image_filename VARCHAR(255),
+    notes TEXT,
     PRIMARY KEY (id),
     UNIQUE (name)
 );

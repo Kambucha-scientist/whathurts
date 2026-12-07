@@ -60,6 +60,7 @@ class Medicine(db.Model):
     characteristics = db.Column(db.Text, default="")
     side_effects = db.Column(db.Text, default="")
     image_filename = db.Column(db.String(255), default="")
+    notes = db.Column(db.Text)
 
     calls = db.relationship(
         "Call",
