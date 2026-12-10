@@ -53,6 +53,13 @@ class Patient(db.Model):
     )
 
 
+class MedicineCategory(db.Model):
+    __tablename__ = "medicine_category"
+
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(160), nullable=False, unique=True)
+
+
 class Medicine(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(160), nullable=False, unique=True)
